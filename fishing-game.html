@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fishing Game</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #2C2C2C;
+            font-family: Arial, sans-serif;
+            position: relative;
+        }
+
+        #gameCanvas {
+            border: 4px solid #8B4513;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            background: white;
+        }
+
+        #gameContainer {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            position: relative;
+        }
+
+        #sidebar {
+            background: #3a3a3a;
+            padding: 20px;
+            border-radius: 8px;
+            color: white;
+            min-width: 200px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        #sidebar h2 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 24px;
+            color: #87CEEB;
+            border-bottom: 2px solid #87CEEB;
+            padding-bottom: 10px;
+        }
+
+        #sidebar .stat {
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        #sidebar .stat-label {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        #sidebar .stat-value {
+            color: #FFD700;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .fish-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+
+        .fish-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        .fish-icon {
+            font-size: 24px;
+        }
+
+        .fish-count {
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .stats-toggle {
+            background: rgba(135, 206, 235, 0.2);
+            border: 1px solid #87CEEB;
+            color: #87CEEB;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .stats-toggle:hover {
+            background: rgba(135, 206, 235, 0.3);
+        }
+
+        #extraStats {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #555;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            color: white;
+            font-size: 18px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        #canvasWrapper {
+            position: relative;
+        }
+
+        .encyclopedia-toggle {
+            background: rgba(135, 206, 235, 0.2);
+            border: 1px solid #87CEEB;
+            color: #87CEEB;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .encyclopedia-toggle:hover {
+            background: rgba(135, 206, 235, 0.3);
+        }
+
+        #encyclopediaModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        #encyclopedia {
+            background: #3a3a3a;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            /* Make scrollbar more visible */
+            scrollbar-width: thin;
+            scrollbar-color: #87CEEB #2a2a2a;
+        }
+
+        /* Webkit scrollbar styling for better visibility */
+        #encyclopedia::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        #encyclopedia::-webkit-scrollbar-track {
+            background: #2a2a2a;
+            border-radius: 10px;
+        }
+
+        #encyclopedia::-webkit-scrollbar-thumb {
+            background: #87CEEB;
+            border-radius: 10px;
+        }
+
+        #encyclopedia::-webkit-scrollbar-thumb:hover {
+            background: #6ab5d8;
+        }
+
+        #encyclopedia h2 {
+            color: #87CEEB;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .close-encyclopedia {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            color: #87CEEB;
+            font-size: 28px;
+            cursor: pointer;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .close-encyclopedia:hover {
+            background: rgba(135, 206, 235, 0.2);
+        }
+
+        .rarity-section {
+            margin-bottom: 20px;
+        }
+
+        .rarity-section h3 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 16px;
+            border-bottom: 2px solid;
+            padding-bottom: 8px;
+        }
+
+        .rarity-grid {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .fish-entry {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            flex: 1;
+            min-width: 140px;
+            max-width: 180px;
+        }
+
+        .fish-visual {
+            width: 60px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fish-visual canvas,
+        .fish-visual img {
+            display: block;
+        }
+
+        .fish-visual.locked canvas,
+        .fish-visual.locked img {
+            filter: brightness(0) opacity(0.3);
+        }
+
+        .fish-info {
+            text-align: center;
+        }
+
+        .fish-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #87CEEB;
+        }
+
+        .fish-rarity {
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 4px;
+        }
+
+        .fish-count-badge {
+            font-size: 11px;
+            color: #FFD700;
+            margin-top: 4px;
+            font-weight: bold;
+        }
+
+        .fish-rarity.common { color: #999; }
+        .fish-rarity.tropical { color: #4A9EFF; }
+        .fish-rarity.rare { color: #9D4EDD; }
+        .fish-rarity.legendary { color: #FFD700; }
+
+        /* Lore modal styles */
+        #loreModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        #loreContent {
+            background: #2a2a2a;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            border: 2px solid #555;
+        }
+
+        .close-lore {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            color: #87CEEB;
+            font-size: 32px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .close-lore:hover {
+            background: rgba(135, 206, 235, 0.2);
+        }
+
+        .lore-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #444;
+        }
+
+        .lore-visual {
+            flex-shrink: 0;
+        }
+
+        .lore-title {
+            flex: 1;
+        }
+
+        .lore-title h3 {
+            margin: 0 0 5px 0;
+            color: #87CEEB;
+            font-size: 24px;
+        }
+
+        .lore-title .lore-rarity {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .lore-text {
+            color: #ddd;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .junk-entry-clickable {
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .junk-entry-clickable:hover {
+            background: rgba(135, 206, 235, 0.1);
+        }
+
+        .junk-entry-clickable.locked {
+            cursor: default;
+        }
+
+        /* Fish details modal styles (similar to lore modal) */
+        #fishDetailsModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        #fishDetailsContent {
+            background: #2a2a2a;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            border: 2px solid #555;
+        }
+
+        .fish-details-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #444;
+        }
+
+        .fish-details-visual {
+            flex-shrink: 0;
+        }
+
+        .fish-details-title {
+            flex: 1;
+        }
+
+        .fish-details-title h3 {
+            margin: 0 0 5px 0;
+            color: #87CEEB;
+            font-size: 24px;
+        }
+
+        .fish-details-title .fish-details-rarity {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .fish-stats {
+            color: #ddd;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .fish-stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .fish-stat-label {
+            font-weight: bold;
+            color: #87CEEB;
+        }
+
+        .fish-stat-value {
+            color: #FFD700;
+            white-space: pre-line;
+            text-align: right;
+        }
+
+        .fish-entry-clickable {
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .fish-entry-clickable:hover {
+            background: rgba(135, 206, 235, 0.1);
+        }
+
+        .fish-entry-clickable.locked {
+            cursor: default;
+        }
+
+        .junk-entry-clickable.locked:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="canvasWrapper">
+            <canvas id="gameCanvas" width="1000" height="700"></canvas>
+            <div id="instructions">
+                <div id="instructionText">Click to cast your line!</div>
+            </div>
+        </div>
+
+        <div id="sidebar">
+            <h2>Fish Collection</h2>
+            <div id="fishDistribution">
+                <div class="fish-item">
+                    <div class="fish-name">
+                        <span class="fish-icon" id="commonIcon">🐟</span>
+                        <span id="commonLabel">Common Fish</span>
+                    </div>
+                    <span class="fish-count" id="commonFish">0</span>
+                </div>
+                <div class="fish-item">
+                    <div class="fish-name">
+                        <span class="fish-icon" id="tropicalIcon">🐠</span>
+                        <span id="tropicalLabel">Tropical Fish</span>
+                    </div>
+                    <span class="fish-count" id="tropicalFish">0</span>
+                </div>
+                <div class="fish-item">
+                    <div class="fish-name">
+                        <span class="fish-icon" id="rareIcon">🐡</span>
+                        <span id="rareLabel">Rare Fish</span>
+                    </div>
+                    <span class="fish-count" id="rareFish">0</span>
+                </div>
+                <div class="fish-item">
+                    <div class="fish-name">
+                        <span class="fish-icon" id="legendaryIcon">🦈</span>
+                        <span id="legendaryLabel">Legendary</span>
+                    </div>
+                    <span class="fish-count" id="legendaryFish">0</span>
+                </div>
+            </div>
+
+            <button class="stats-toggle" onclick="toggleExtraStats()">Show Extra Stats</button>
+
+            <div id="extraStats" class="hidden">
+                <div class="stat">
+                    <div class="stat-label">Total Fish Caught</div>
+                    <div class="stat-value"><span id="fishCount">0</span></div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Total Casts</div>
+                    <div class="stat-value"><span id="totalCasts">0</span></div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Fish Missed</div>
+                    <div class="stat-value"><span id="fishMissed">0</span></div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Success Rate</div>
+                    <div class="stat-value"><span id="successRate">0</span>%</div>
+                </div>
+            </div>
+
+            <button class="encyclopedia-toggle" onclick="toggleEncyclopedia()">Fish Encyclopedia</button>
+
+            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #555;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #87CEEB; margin-bottom: 10px;">
+                    <input type="checkbox" id="easyModeToggle" onchange="toggleEasyMode()" checked style="cursor: pointer;">
+                    <span>Easy Mode (Fish won't escape)</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #87CEEB;">
+                    <input type="checkbox" id="junkModeToggle" onchange="toggleJunkMode()" style="cursor: pointer;">
+                    <span>Junk Fishing Mode</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fish Encyclopedia Modal -->
+    <div id="encyclopediaModal" class="hidden">
+        <div id="encyclopedia">
+            <button class="close-encyclopedia">×</button>
+            <h2 id="encyclopediaTitle">Fish Encyclopedia</h2>
+
+            <div class="rarity-section">
+                <h3 style="color: #999;">Common (50%)</h3>
+                <div class="rarity-grid">
+                    <div class="fish-entry fish-entry-clickable" data-fish-type="common" data-fish-index="0">
+                        <div class="fish-visual" id="enc-common-0"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Bass</div>
+                            <div class="fish-rarity common">Common</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry fish-entry-clickable" data-fish-type="common" data-fish-index="1">
+                        <div class="fish-visual" id="enc-common-1"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Carp</div>
+                            <div class="fish-rarity common">Common</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry fish-entry-clickable" data-fish-type="common" data-fish-index="2">
+                        <div class="fish-visual" id="enc-common-2"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Perch</div>
+                            <div class="fish-rarity common">Common</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rarity-section">
+                <h3 style="color: #4A9EFF;">Tropical (30%)</h3>
+                <div class="rarity-grid">
+                    <div class="fish-entry fish-entry-clickable" data-fish-type="tropical" data-fish-index="0">
+                        <div class="fish-visual" id="enc-tropical-0"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Clownfish</div>
+                            <div class="fish-rarity tropical">Tropical</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry fish-entry-clickable" data-fish-type="tropical" data-fish-index="1">
+                        <div class="fish-visual" id="enc-tropical-1"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Tang</div>
+                            <div class="fish-rarity tropical">Tropical</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry fish-entry-clickable" data-fish-type="tropical" data-fish-index="2">
+                        <div class="fish-visual" id="enc-tropical-2"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Angelfish</div>
+                            <div class="fish-rarity tropical">Tropical</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rarity-section">
+                <h3 style="color: #9D4EDD;">Rare (15%)</h3>
+                <div class="rarity-grid">
+                    <div class="fish-entry fish-entry-clickable" data-fish-type="rare" data-fish-index="0">
+                        <div class="fish-visual" id="enc-rare-0"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Pufferfish</div>
+                            <div class="fish-rarity rare">Rare</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry fish-entry-clickable" data-fish-type="rare" data-fish-index="1">
+                        <div class="fish-visual" id="enc-rare-1"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Lionfish</div>
+                            <div class="fish-rarity rare">Rare</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry fish-entry-clickable" data-fish-type="rare" data-fish-index="2">
+                        <div class="fish-visual" id="enc-rare-2"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Seahorse</div>
+                            <div class="fish-rarity rare">Rare</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rarity-section">
+                <h3 style="color: #FFD700;">Legendary (5%)</h3>
+                <div class="rarity-grid">
+                    <div class="fish-entry fish-entry-clickable" data-fish-type="legendary" data-fish-index="0">
+                        <div class="fish-visual" id="enc-legendary-0"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Great White Shark</div>
+                            <div class="fish-rarity legendary">Legendary</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry fish-entry-clickable" data-fish-type="legendary" data-fish-index="1">
+                        <div class="fish-visual" id="enc-legendary-1"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Hammerhead Shark</div>
+                            <div class="fish-rarity legendary">Legendary</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry fish-entry-clickable" data-fish-type="legendary" data-fish-index="2">
+                        <div class="fish-visual" id="enc-legendary-2"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Megalodon</div>
+                            <div class="fish-rarity legendary">Legendary</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Junk Encyclopedia Content (hidden by default) -->
+        <div id="junkEncyclopedia" class="hidden">
+            <button class="close-encyclopedia">×</button>
+            <h2>Junk Encyclopedia</h2>
+
+            <div class="rarity-section">
+                <h3 style="color: #999;">Common (50%)</h3>
+                <div class="rarity-grid">
+                    <div class="fish-entry junk-entry-clickable" data-junk-type="common" data-junk-index="0">
+                        <div class="fish-visual" id="junk-enc-common-0"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Plastic Bag</div>
+                            <div class="fish-rarity common">Common</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry junk-entry-clickable" data-junk-type="common" data-junk-index="1">
+                        <div class="fish-visual" id="junk-enc-common-1"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Soda Can</div>
+                            <div class="fish-rarity common">Common</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry junk-entry-clickable" data-junk-type="common" data-junk-index="2">
+                        <div class="fish-visual" id="junk-enc-common-2"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Old Shoe</div>
+                            <div class="fish-rarity common">Common</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rarity-section">
+                <h3 style="color: #4A9EFF;">Uncommon (30%)</h3>
+                <div class="rarity-grid">
+                    <div class="fish-entry junk-entry-clickable" data-junk-type="tropical" data-junk-index="0">
+                        <div class="fish-visual" id="junk-enc-tropical-0"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Cardboard Box</div>
+                            <div class="fish-rarity tropical">Uncommon</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry junk-entry-clickable" data-junk-type="tropical" data-junk-index="1">
+                        <div class="fish-visual" id="junk-enc-tropical-1"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Broken Bottle</div>
+                            <div class="fish-rarity tropical">Uncommon</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry junk-entry-clickable" data-junk-type="tropical" data-junk-index="2">
+                        <div class="fish-visual" id="junk-enc-tropical-2"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Old Book</div>
+                            <div class="fish-rarity tropical">Uncommon</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rarity-section">
+                <h3 style="color: #9D4EDD;">Rare (15%)</h3>
+                <div class="rarity-grid">
+                    <div class="fish-entry junk-entry-clickable" data-junk-type="rare" data-junk-index="0">
+                        <div class="fish-visual" id="junk-enc-rare-0"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Old Tire</div>
+                            <div class="fish-rarity rare">Rare</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry junk-entry-clickable" data-junk-type="rare" data-junk-index="1">
+                        <div class="fish-visual" id="junk-enc-rare-1"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Shopping Cart</div>
+                            <div class="fish-rarity rare">Rare</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry junk-entry-clickable" data-junk-type="rare" data-junk-index="2">
+                        <div class="fish-visual" id="junk-enc-rare-2"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Coin Pouch</div>
+                            <div class="fish-rarity rare">Rare</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rarity-section">
+                <h3 style="color: #FFD700;">Legendary (5%)</h3>
+                <div class="rarity-grid">
+                    <div class="fish-entry junk-entry-clickable" data-junk-type="legendary" data-junk-index="0">
+                        <div class="fish-visual" id="junk-enc-legendary-0"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Treasure Chest</div>
+                            <div class="fish-rarity legendary">Legendary</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry junk-entry-clickable" data-junk-type="legendary" data-junk-index="1">
+                        <div class="fish-visual" id="junk-enc-legendary-1"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Ancient Vase</div>
+                            <div class="fish-rarity legendary">Legendary</div>
+                        </div>
+                    </div>
+                    <div class="fish-entry junk-entry-clickable" data-junk-type="legendary" data-junk-index="2">
+                        <div class="fish-visual" id="junk-enc-legendary-2"></div>
+                        <div class="fish-info">
+                            <div class="fish-title">Golden Ring</div>
+                            <div class="fish-rarity legendary">Legendary</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lore Modal -->
+    <div id="loreModal" class="hidden">
+        <div id="loreContent">
+            <button class="close-lore">×</button>
+            <div class="lore-header">
+                <div class="lore-visual" id="loreItemVisual"></div>
+                <div class="lore-title">
+                    <h3 id="loreItemName"></h3>
+                    <div class="lore-rarity" id="loreItemRarity"></div>
+                </div>
+            </div>
+            <div class="lore-text" id="loreItemText"></div>
+        </div>
+    </div>
+
+    <!-- Fish Details Modal -->
+    <div id="fishDetailsModal" class="hidden">
+        <div id="fishDetailsContent">
+            <button class="close-lore">×</button>
+            <div class="fish-details-header">
+                <div class="fish-details-visual" id="fishDetailsVisual"></div>
+                <div class="fish-details-title">
+                    <h3 id="fishDetailsName"></h3>
+                    <div class="fish-details-rarity" id="fishDetailsRarity"></div>
+                </div>
+            </div>
+            <div class="fish-stats">
+                <div class="fish-stat-row">
+                    <span class="fish-stat-label">Times Caught:</span>
+                    <span class="fish-stat-value" id="fishTimesCaught">0</span>
+                </div>
+                <div class="fish-stat-row">
+                    <span class="fish-stat-label">Largest Length:</span>
+                    <span class="fish-stat-value" id="fishLargestLength">--</span>
+                </div>
+                <div class="fish-stat-row">
+                    <span class="fish-stat-label">Largest Weight:</span>
+                    <span class="fish-stat-value" id="fishLargestWeight">--</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const fishCountEl = document.getElementById('fishCount');
+        const totalCastsEl = document.getElementById('totalCasts');
+        const fishMissedEl = document.getElementById('fishMissed');
+        const successRateEl = document.getElementById('successRate');
+        const instructionEl = document.getElementById('instructionText');
+
+        // Fish distribution elements
+        const commonFishEl = document.getElementById('commonFish');
+        const tropicalFishEl = document.getElementById('tropicalFish');
+        const rareFishEl = document.getElementById('rareFish');
+        const legendaryFishEl = document.getElementById('legendaryFish');
+
+        // Game state
+        let gameState = 'idle'; // idle, casting, waiting, bite, caught
+        let fishCount = 0;
+        let totalCasts = 0;
+        let fishMissed = 0;
+        let easyMode = true; // Fish won't escape in easy mode
+        let junkMode = false; // Catch junk instead of fish
+
+        // Define all fish variants with size ranges (in inches and pounds)
+        const fishVariants = {
+            common: [
+                { name: 'Bass', emoji: '🐟', color: '#8B7355', image: 'bass.png', minLength: 12, maxLength: 18, minWeight: 1, maxWeight: 3 },
+                { name: 'Carp', emoji: '🐟', color: '#D4AF37', image: 'carp.png', minLength: 16, maxLength: 24, minWeight: 4, maxWeight: 8 },
+                { name: 'Perch', emoji: '🐟', color: '#98D8C8', image: 'perch.png', minLength: 8, maxLength: 12, minWeight: 0.5, maxWeight: 1.5 }
+            ],
+            tropical: [
+                { name: 'Clownfish', emoji: '🐠', color: '#FF6B35', image: 'clownfish.png', minLength: 3, maxLength: 4, minWeight: 0.1, maxWeight: 0.2 },
+                { name: 'Tang', emoji: '🐠', color: '#4A90E2', image: 'tang.png', minLength: 6, maxLength: 10, minWeight: 0.3, maxWeight: 0.8 },
+                { name: 'Angelfish', emoji: '🐠', color: '#F7DC6F', image: 'angelfish.png', minLength: 8, maxLength: 12, minWeight: 0.5, maxWeight: 1.2 }
+            ],
+            rare: [
+                { name: 'Pufferfish', emoji: '🐡', color: '#E8D174', image: 'pufferfish.png', minLength: 10, maxLength: 16, minWeight: 2, maxWeight: 4 },
+                { name: 'Lionfish', emoji: '🐡', color: '#C44536', image: 'lionfish.png', minLength: 12, maxLength: 15, minWeight: 1.5, maxWeight: 2.5 },
+                { name: 'Seahorse', emoji: '🐡', color: '#9B59B6', image: 'seahorse.png', minLength: 6, maxLength: 14, minWeight: 0.1, maxWeight: 0.3 }
+            ],
+            legendary: [
+                { name: 'Great White Shark', emoji: '🦈', color: '#95A5A6', image: 'greatwhite.png', minLength: 144, maxLength: 192, minWeight: 1500, maxWeight: 2400 },
+                { name: 'Hammerhead Shark', emoji: '🦈', color: '#7F8C8D', image: 'hammerhead.png', minLength: 96, maxLength: 144, minWeight: 500, maxWeight: 1000 },
+                { name: 'Megalodon', emoji: '🦈', color: '#2C3E50', image: 'megalodon.png', minLength: 360, maxLength: 600, minWeight: 30000, maxWeight: 60000 }
+            ]
+        };
+
+        // Define all junk variants with lore
+        const junkVariants = {
+            common: [
+                {
+                    name: 'Plastic Bag',
+                    emoji: '🛍️',
+                    color: '#CCCCCC',
+                    lore: "Once carried someone's groceries home. Now it drifts like a ghost jellyfish. Sea turtles mistake these for food. Takes 500 years to break down, but never truly disappears."
+                },
+                {
+                    name: 'Soda Can',
+                    emoji: '🥫',
+                    color: '#FF4444',
+                    lore: "Cherry cola, from a hot summer day. Could've been recycled in 60 days. Instead it rusts here. Recycling one can powers a laptop for 3 hours."
+                },
+                {
+                    name: 'Old Shoe',
+                    emoji: '👞',
+                    color: '#8B6F47',
+                    lore: "Size 10 work boot. Someone walked miles in this. There's still a worn spot where their toe pressed. Takes 40 years to decompose. Is its partner still out there, lonely?"
+                }
+            ],
+            tropical: [
+                {
+                    name: 'Cardboard Box',
+                    emoji: '📦',
+                    color: '#D2B48C',
+                    lore: "'FRAGILE - THIS SIDE UP.' Carried someone's excited online order across the country. At least cardboard is kind - breaks down in 2 months, feeding the ecosystem as it goes."
+                },
+                {
+                    name: 'Broken Bottle',
+                    emoji: '🍾',
+                    color: '#90EE90',
+                    lore: "Green glass, once held wine for a celebration. Takes a million years to return to sand. Glass can be recycled infinitely - this could've been a window, a jar, another bottle."
+                },
+                {
+                    name: 'Old Book',
+                    emoji: '📚',
+                    color: '#8B4513',
+                    lore: "'The Old Man and the Sea' - pages bleeding together now. Someone underlined: 'A man can be destroyed but not defeated.' Ironic. Their margin notes dissolve, unread forever."
+                }
+            ],
+            rare: [
+                {
+                    name: 'Old Tire',
+                    emoji: '🛞',
+                    color: '#404040',
+                    lore: "Drove someone safely for 50,000 miles. Takes 2,000 years to decompose. Could've been recycled into playgrounds. Instead, small fish hide in its hollow center."
+                },
+                {
+                    name: 'Shopping Cart',
+                    emoji: '🛒',
+                    color: '#C0C0C0',
+                    lore: "Someone pushed this through aisles with mundane dreams of dinner. Then pushed it into the water, probably laughing. Takes 50 years to rust. Sometimes the funniest pranks have the longest punchlines."
+                },
+                {
+                    name: 'Coin Pouch',
+                    emoji: '💰',
+                    color: '#DAA520',
+                    lore: "Fine leather, rotting now. One quarter inside - 2003. Someone looked for this desperately. 'My grandmother gave me that,' they might have said. Money doesn't rust, but memories do."
+                }
+            ],
+            legendary: [
+                {
+                    name: 'Treasure Chest',
+                    emoji: '💎',
+                    color: '#FFD700',
+                    lore: "1950s chest with waterlogged photos, a tarnished locket, dissolved letters. Someone's entire history, buried on purpose? Plastic photos take 450 years to fade. Secrets don't stay buried."
+                },
+                {
+                    name: 'Ancient Vase',
+                    emoji: '🏺',
+                    color: '#CD853F',
+                    lore: "Early 1800s ceramic, hand-crafted. Held flowers in someone's home for generations until the handle broke. 'Worthless now,' they thought. Pottery outlives humanity. One person's trash is literally a future civilization's treasure."
+                },
+                {
+                    name: 'Golden Ring',
+                    emoji: '💍',
+                    color: '#FFD700',
+                    lore: "14K gold. Engraving: 'Forever, M+J 1987.' Someone dove for this but the water was too deep. A promise of forever that ended before the gold could tarnish. They probably still think about it sometimes."
+                }
+            ]
+        };
+
+        // Fish distribution tracking - track individual variants
+        let fishDistribution = {
+            common: [0, 0, 0],
+            tropical: [0, 0, 0],
+            rare: [0, 0, 0],
+            legendary: [0, 0, 0]
+        };
+
+        // Junk distribution tracking - track individual variants
+        let junkDistribution = {
+            common: [0, 0, 0],
+            tropical: [0, 0, 0],
+            rare: [0, 0, 0],
+            legendary: [0, 0, 0]
+        };
+
+        // Track largest fish caught for each species
+        let largestFishCaught = {
+            common: [null, null, null], // Each will store {length, weight}
+            tropical: [null, null, null],
+            rare: [null, null, null],
+            legendary: [null, null, null]
+        };
+
+        let currentFishType = 'common';
+        let currentFishVariant = 0;
+        let rodAngle = 0;
+        let castProgress = 0;
+        let lineLength = 0;
+        let maxLineLength = 300;
+        let bobberY = 0;
+        let bobberX = 0;
+        let waterLevel = 350;
+        let bobberBobSpeed = 0;
+        let bobberBobOffset = 0;
+        let biteTimer = 0;
+        let biteDelay = 0;
+        let catchWindow = 2000; // Time window to catch fish (in ms)
+        let biteHappening = false;
+        let bobberDownAmount = 0;
+        let caughtFishY = 0;
+        let caughtFishOpacity = 0;
+
+        // Environment colors
+        const cleanEnvironment = {
+            skyTop: '#87CEEB',
+            skyBottom: '#B0E0E6',
+            water: '#4682B4',
+            waterSurface: '#5F9FD4'
+        };
+
+        const pollutedEnvironment = {
+            skyTop: '#8B8B7A',
+            skyBottom: '#A9A9A9',
+            water: '#3D5A3D',
+            waterSurface: '#4A6B4A'
+        };
+
+        let currentEnvironment = cleanEnvironment;
+
+        // Function to interpolate between two colors
+        function interpolateColor(color1, color2, factor) {
+            // factor: 0 = color1, 1 = color2
+            const c1 = parseInt(color1.slice(1), 16);
+            const c2 = parseInt(color2.slice(1), 16);
+
+            const r1 = (c1 >> 16) & 0xff;
+            const g1 = (c1 >> 8) & 0xff;
+            const b1 = c1 & 0xff;
+
+            const r2 = (c2 >> 16) & 0xff;
+            const g2 = (c2 >> 8) & 0xff;
+            const b2 = c2 & 0xff;
+
+            const r = Math.round(r1 + (r2 - r1) * factor);
+            const g = Math.round(g1 + (g2 - g1) * factor);
+            const b = Math.round(b1 + (b2 - b1) * factor);
+
+            return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+        }
+
+        // Calculate cleanup progress and update environment colors
+        function updateEnvironmentBasedOnProgress() {
+            if (!junkMode) return;
+
+            // Calculate total junk collected
+            const totalCollected = Object.values(junkDistribution).reduce((sum, arr) =>
+                sum + arr.reduce((a, b) => a + b, 0), 0);
+
+            // Total possible junk items (3 variants × 4 rarities = 12)
+            const totalPossible = 12;
+
+            // Calculate progress (0 to 1)
+            const progress = totalCollected / totalPossible;
+
+            // Interpolate between polluted and clean environments
+            currentEnvironment = {
+                skyTop: interpolateColor(pollutedEnvironment.skyTop, cleanEnvironment.skyTop, progress),
+                skyBottom: interpolateColor(pollutedEnvironment.skyBottom, cleanEnvironment.skyBottom, progress),
+                water: interpolateColor(pollutedEnvironment.water, cleanEnvironment.water, progress),
+                waterSurface: interpolateColor(pollutedEnvironment.waterSurface, cleanEnvironment.waterSurface, progress)
+            };
+        }
+
+        // Player position
+        const playerX = 150;
+        const playerY = waterLevel - 50;
+
+        // Load boat image
+        const boatImage = new Image();
+        boatImage.src = 'data:image/png;base64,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';
+
+        // Toggle extra stats
+        function toggleExtraStats() {
+            const extraStats = document.getElementById('extraStats');
+            const button = document.querySelector('.stats-toggle');
+            if (extraStats.classList.contains('hidden')) {
+                extraStats.classList.remove('hidden');
+                button.textContent = 'Hide Extra Stats';
+            } else {
+                extraStats.classList.add('hidden');
+                button.textContent = 'Show Extra Stats';
+            }
+        }
+
+        // Toggle encyclopedia
+        function toggleEncyclopedia() {
+            const modal = document.getElementById('encyclopediaModal');
+            const fishEncyc = document.getElementById('encyclopedia');
+            const junkEncyc = document.getElementById('junkEncyclopedia');
+
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                // Show the appropriate encyclopedia based on mode
+                if (junkMode) {
+                    fishEncyc.classList.add('hidden');
+                    junkEncyc.classList.remove('hidden');
+                } else {
+                    junkEncyc.classList.add('hidden');
+                    fishEncyc.classList.remove('hidden');
+                }
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // Toggle easy mode
+        function toggleEasyMode() {
+            const checkbox = document.getElementById('easyModeToggle');
+            easyMode = checkbox.checked;
+        }
+
+        // Toggle junk mode
+        function toggleJunkMode() {
+            const checkbox = document.getElementById('junkModeToggle');
+            junkMode = checkbox.checked;
+
+            // Update sidebar title and encyclopedia button text
+            const sidebarTitle = document.querySelector('#sidebar h2');
+            const encycButton = document.querySelector('.encyclopedia-toggle');
+
+            if (junkMode) {
+                sidebarTitle.textContent = 'Junk Collection';
+                encycButton.textContent = 'Junk Encyclopedia';
+
+                // Update labels to junk items
+                document.getElementById('commonIcon').textContent = '🛍️';
+                document.getElementById('commonLabel').textContent = 'Common Junk';
+                document.getElementById('tropicalIcon').textContent = '📦';
+                document.getElementById('tropicalLabel').textContent = 'Uncommon Junk';
+                document.getElementById('rareIcon').textContent = '🛞';
+                document.getElementById('rareLabel').textContent = 'Rare Junk';
+                document.getElementById('legendaryIcon').textContent = '💎';
+                document.getElementById('legendaryLabel').textContent = 'Legendary';
+
+                updateEnvironmentBasedOnProgress(); // Calculate environment based on cleanup progress
+                updateStats(); // Refresh display to show junk counts
+            } else {
+                sidebarTitle.textContent = 'Fish Collection';
+                encycButton.textContent = 'Fish Encyclopedia';
+
+                // Update labels back to fish
+                document.getElementById('commonIcon').textContent = '🐟';
+                document.getElementById('commonLabel').textContent = 'Common Fish';
+                document.getElementById('tropicalIcon').textContent = '🐠';
+                document.getElementById('tropicalLabel').textContent = 'Tropical Fish';
+                document.getElementById('rareIcon').textContent = '🐡';
+                document.getElementById('rareLabel').textContent = 'Rare Fish';
+                document.getElementById('legendaryIcon').textContent = '🦈';
+                document.getElementById('legendaryLabel').textContent = 'Legendary';
+
+                currentEnvironment = cleanEnvironment;
+                updateStats(); // Refresh display to show fish counts
+            }
+        }
+
+        // Show lore modal
+        function showLore(type, index) {
+            const junkItem = junkVariants[type][index];
+            const count = junkDistribution[type][index];
+
+            // Only show lore if item has been collected
+            if (count === 0) return;
+
+            const modal = document.getElementById('loreModal');
+            const itemVisual = document.getElementById('loreItemVisual');
+            const itemName = document.getElementById('loreItemName');
+            const itemRarity = document.getElementById('loreItemRarity');
+            const itemText = document.getElementById('loreItemText');
+
+            // Clear previous visual
+            itemVisual.innerHTML = '';
+
+            // Add pixel art
+            const canvas = drawJunkPixelArt(type, index);
+            canvas.style.width = '75px';
+            canvas.style.height = '75px';
+            canvas.style.imageRendering = 'pixelated';
+            itemVisual.appendChild(canvas);
+
+            // Set content
+            itemName.textContent = junkItem.name;
+
+            // Set rarity with proper capitalization
+            const rarityMap = {
+                'common': 'Common',
+                'tropical': 'Uncommon',
+                'rare': 'Rare',
+                'legendary': 'Legendary'
+            };
+            itemRarity.textContent = rarityMap[type];
+            itemRarity.className = `lore-rarity ${type}`;
+
+            itemText.textContent = junkItem.lore;
+
+            // Show modal
+            modal.classList.remove('hidden');
+        }
+
+        // Close lore modal
+        function closeLore() {
+            document.getElementById('loreModal').classList.add('hidden');
+        }
+
+        // Show fish details modal
+        function showFishDetails(type, index) {
+            const fishItem = fishVariants[type][index];
+            const count = fishDistribution[type][index];
+
+            // Only show details if fish has been caught
+            if (count === 0) return;
+
+            const modal = document.getElementById('fishDetailsModal');
+            const itemVisual = document.getElementById('fishDetailsVisual');
+            const itemName = document.getElementById('fishDetailsName');
+            const itemRarity = document.getElementById('fishDetailsRarity');
+            const timesCaught = document.getElementById('fishTimesCaught');
+            const largestLength = document.getElementById('fishLargestLength');
+            const largestWeight = document.getElementById('fishLargestWeight');
+
+            // Clear previous visual
+            itemVisual.innerHTML = '';
+
+            // Add fish icon
+            const canvas = drawFishIcon(type, index);
+            canvas.style.width = '75px';
+            canvas.style.height = '45px';
+            canvas.style.imageRendering = 'pixelated';
+            itemVisual.appendChild(canvas);
+
+            // Set content
+            itemName.textContent = fishItem.name;
+
+            // Set rarity with proper capitalization
+            const rarityMap = {
+                'common': 'Common',
+                'tropical': 'Tropical',
+                'rare': 'Rare',
+                'legendary': 'Legendary'
+            };
+            itemRarity.textContent = rarityMap[type];
+            itemRarity.className = `fish-details-rarity ${type}`;
+
+            // Set stats
+            timesCaught.textContent = count;
+
+            const largest = largestFishCaught[type][index];
+            if (largest) {
+                // Format length based on size
+                const lengthNum = parseFloat(largest.length);
+                if (lengthNum >= 12) {
+                    // Convert to feet and inches for large fish
+                    const feet = Math.floor(lengthNum / 12);
+                    const inches = (lengthNum % 12).toFixed(1);
+                    largestLength.textContent = `${feet}ft ${inches}in\n(${largest.length} inches)`;
+                } else {
+                    largestLength.textContent = `${largest.length} in`;
+                }
+
+                // Format weight
+                const weightNum = parseFloat(largest.weight);
+                if (weightNum >= 1000) {
+                    largestWeight.textContent = `${(weightNum / 1000).toFixed(1)}K lbs`;
+                } else {
+                    largestWeight.textContent = `${largest.weight} lbs`;
+                }
+            } else {
+                largestLength.textContent = '--';
+                largestWeight.textContent = '--';
+            }
+
+            // Show modal
+            modal.classList.remove('hidden');
+        }
+
+        // Close fish details modal
+        function closeFishDetails() {
+            document.getElementById('fishDetailsModal').classList.add('hidden');
+        }
+
+        // Set up encyclopedia modal event listeners
+        function setupEncyclopediaListeners() {
+            const modal = document.getElementById('encyclopediaModal');
+            const fishEncyclopedia = document.getElementById('encyclopedia');
+            const junkEncyclopedia = document.getElementById('junkEncyclopedia');
+            const closeButtons = document.querySelectorAll('.close-encyclopedia');
+
+            // Close when clicking any X button
+            closeButtons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleEncyclopedia();
+                });
+            });
+
+            // Close when clicking outside the encyclopedia box
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    toggleEncyclopedia();
+                }
+            });
+
+            // Prevent clicks inside either encyclopedia from closing it
+            fishEncyclopedia.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+            junkEncyclopedia.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+
+            // Add click listeners for junk entries
+            const junkEntries = document.querySelectorAll('.junk-entry-clickable');
+            junkEntries.forEach(entry => {
+                entry.addEventListener('click', function() {
+                    const visual = this.querySelector('.fish-visual');
+                    if (!visual.classList.contains('locked')) {
+                        const type = this.getAttribute('data-junk-type');
+                        const index = parseInt(this.getAttribute('data-junk-index'));
+                        showLore(type, index);
+                    }
+                });
+            });
+
+            // Set up lore modal listeners
+            const loreModal = document.getElementById('loreModal');
+            const loreContent = document.getElementById('loreContent');
+            const closeLoreBtn = document.querySelector('.close-lore');
+
+            closeLoreBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeLore();
+            });
+
+            loreModal.addEventListener('click', function(e) {
+                if (e.target === loreModal) {
+                    closeLore();
+                }
+            });
+
+            loreContent.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+
+            // Add click listeners for fish entries
+            const fishEntries = document.querySelectorAll('.fish-entry-clickable');
+            fishEntries.forEach(entry => {
+                entry.addEventListener('click', function() {
+                    const visual = this.querySelector('.fish-visual');
+                    if (!visual.classList.contains('locked')) {
+                        const type = this.getAttribute('data-fish-type');
+                        const index = parseInt(this.getAttribute('data-fish-index'));
+                        showFishDetails(type, index);
+                    }
+                });
+            });
+
+            // Set up fish details modal listeners
+            const fishDetailsModal = document.getElementById('fishDetailsModal');
+            const fishDetailsContent = document.getElementById('fishDetailsContent');
+            const closeFishDetailsBtn = fishDetailsContent.querySelector('.close-lore');
+
+            closeFishDetailsBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeFishDetails();
+            });
+
+            fishDetailsModal.addEventListener('click', function(e) {
+                if (e.target === fishDetailsModal) {
+                    closeFishDetails();
+                }
+            });
+
+            fishDetailsContent.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        }
+
+        // Draw a fish/junk on a small canvas (with image support)
+        function drawFishIcon(type, variantIndex, isJunk = false) {
+            const variants = isJunk ? junkVariants : fishVariants;
+            const variant = variants[type][variantIndex];
+
+            // If an image is specified, use it instead of drawing
+            if (variant.image) {
+                const img = document.createElement('img');
+                img.src = variant.image;
+                img.width = 50;
+                img.height = 30;
+                img.style.objectFit = 'contain';
+
+                // Add error handling - fall back to canvas drawing if image fails
+                img.onerror = function() {
+                    console.warn(`Failed to load image: ${variant.image}, using canvas fallback`);
+                    const canvas = drawFishCanvas(variant);
+                    img.replaceWith(canvas);
+                };
+
+                return img;
+            } else {
+                // Fall back to canvas drawing
+                return drawFishCanvas(variant);
+            }
+        }
+
+        // Canvas-based fish drawing (fallback)
+        function drawFishCanvas(variant) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 50;
+            canvas.height = 30;
+            const ctx = canvas.getContext('2d');
+
+            const fishX = 25;
+            const fishY = 15;
+            const fishColor = variant.color;
+
+            // Fish body (ellipse)
+            ctx.fillStyle = fishColor;
+            ctx.beginPath();
+            ctx.ellipse(fishX, fishY, 15, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Fish tail
+            const tailColor = shadeColor(fishColor, -20);
+            ctx.fillStyle = tailColor;
+            ctx.beginPath();
+            ctx.moveTo(fishX - 15, fishY);
+            ctx.lineTo(fishX - 22, fishY - 6);
+            ctx.lineTo(fishX - 22, fishY + 6);
+            ctx.closePath();
+            ctx.fill();
+
+            // Fish fin
+            ctx.beginPath();
+            ctx.moveTo(fishX, fishY - 8);
+            ctx.lineTo(fishX - 4, fishY - 14);
+            ctx.lineTo(fishX + 4, fishY - 8);
+            ctx.closePath();
+            ctx.fill();
+
+            // Fish eye
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(fishX + 6, fishY - 2, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'black';
+            ctx.beginPath();
+            ctx.arc(fishX + 6, fishY - 2, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Fish outline
+            ctx.strokeStyle = shadeColor(fishColor, -40);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.ellipse(fishX, fishY, 15, 8, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            return canvas;
+        }
+
+        // Helper function to darken/lighten colors
+        function shadeColor(color, percent) {
+            const num = parseInt(color.replace("#",""), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) + amt;
+            const G = (num >> 8 & 0x00FF) + amt;
+            const B = (num & 0x0000FF) + amt;
+            return "#" + (0x1000000 + (R<255?R<1?0:R:255)*0x10000 +
+                (G<255?G<1?0:G:255)*0x100 + (B<255?B<1?0:B:255))
+                .toString(16).slice(1);
+        }
+
+        // Draw junk items based on pixel art patterns
+        function drawJunkPixelArt(type, variantIndex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 50;
+            canvas.height = 50;
+            const ctx = canvas.getContext('2d');
+            const pixelSize = 3;
+
+            // Pixel art patterns for each junk item (simplified versions)
+            const patterns = {
+                'plasticBag': [
+                    '....FFFFF......',
+                    '...FFFFFFF.....',
+                    '..FFF6FFF6F....',
+                    '.FFF666666FF...',
+                    '.FF66666666F...',
+                    'FF666F666F66F..',
+                    'F6666666666666F',
+                    'F666666666666F.',
+                    '.F66666666666F.',
+                    '..FFF6666FFF...',
+                    '...FFFFFFF.....'
+                ],
+                'sodaCan': [
+                    '....EEEEEE.....',
+                    '...EEEEEEEE....',
+                    '..3333333333...',
+                    '..3FFFFFFFF3...',
+                    '..3FFFFFFFF3...',
+                    '..3333333333...',
+                    '..3333333333...',
+                    '..33333.3333...',
+                    '...33333333....'
+                ],
+                'shoe': [
+                    '....66666......',
+                    '...6666666.....',
+                    '..66666666.....',
+                    '..66666666.....',
+                    '..66666666.....',
+                    '.666666666.....',
+                    '66666666666....',
+                    '00000000000....'
+                ],
+                'box': [
+                    '.88888888888...',
+                    '8888888888888..',
+                    '88111881118888.',
+                    '88888888888888.',
+                    '88877788778888.',
+                    '88111881118888.',
+                    '88888888888888.',
+                    '.8888888888888.'
+                ],
+                'bottle': [
+                    '.....227.......',
+                    '....7227.......',
+                    '....77777......',
+                    '....7AAA7......',
+                    '...7AAAAA7.....',
+                    '...7AAAAA7.....',
+                    '...7AAAAA7.....',
+                    '...7AAAAA7.....',
+                    '....7AAA7......'
+                ],
+                'book': [
+                    '..FFFFFFFFFF...',
+                    '.FFFFFFFFFFFE..',
+                    'FEEEEEEEEEEFE..',
+                    'FE66666666EFE..',
+                    'FE66666666EFE..',
+                    'FE33366633EFE..',
+                    'FE66666666EFE..',
+                    'FEEEEEEEEEEFE..',
+                    '.FFFFFFFFFFF...'
+                ],
+                'tire': [
+                    '.....00000.....',
+                    '....0000000....',
+                    '...000111000...',
+                    '..00111111100..',
+                    '..01111111110..',
+                    '.011177777110..',
+                    '.011777777710..',
+                    '.011177777110..',
+                    '..01111111110..',
+                    '...000111000...',
+                    '....0000000....'
+                ],
+                'cart': [
+                    '..1..........1.',
+                    '.111........11.',
+                    '1.11111111.1...',
+                    '1.17777777.1...',
+                    '1.17111117.1...',
+                    '1.17777777.1...',
+                    '1..........1...',
+                    '..0......0.....'
+                ],
+                'pouch': [
+                    '...F.F.F.F.....',
+                    '...FFFFFFFF....',
+                    '..F1111111F....',
+                    '.F111111111F...',
+                    '111111111111110',
+                    '11110000001110.',
+                    '11111111111110.',
+                    '...0000000000..'
+                ],
+                'chest': [
+                    '...FFFFFFFF....',
+                    '..F11111111F...',
+                    '.F1111111111F..',
+                    'F111111111111F.',
+                    'F111111111111F.',
+                    'F111111111111F.',
+                    '...00000000....'
+                ],
+                'vase': [
+                    '.....FF........',
+                    '....F66F.......',
+                    '...F6666F......',
+                    '...F6666F......',
+                    '....F66F.......',
+                    '....F66F.......',
+                    '...F6666F......',
+                    '..F666666F.....'
+                ],
+                'ring': [
+                    '...FFFFFFFF....',
+                    '..F11111111F...',
+                    '.F1111..1111F..',
+                    'F1111....1111F.',
+                    'F111......111F.',
+                    '.F11......11F..',
+                    '..F1111111F....',
+                    '...FFFFFFFF....'
+                ]
+            };
+
+            const colorMap = {
+                '0': '#000000', '1': '#444444', '2': '#666666', '3': '#CC0000',
+                '6': '#999999', '7': '#777777', '8': '#AA8866', 'A': '#88AA88',
+                'E': '#CCCCCC', 'F': '#FFFFFF'
+            };
+
+            // Map junk types to pattern keys
+            const typeMap = {
+                'common-0': 'plasticBag',
+                'common-1': 'sodaCan',
+                'common-2': 'shoe',
+                'tropical-0': 'box',
+                'tropical-1': 'bottle',
+                'tropical-2': 'book',
+                'rare-0': 'tire',
+                'rare-1': 'cart',
+                'rare-2': 'pouch',
+                'legendary-0': 'chest',
+                'legendary-1': 'vase',
+                'legendary-2': 'ring'
+            };
+
+            const patternKey = typeMap[`${type}-${variantIndex}`];
+            const pattern = patterns[patternKey];
+
+            if (pattern) {
+                pattern.forEach((row, y) => {
+                    for (let x = 0; x < row.length; x++) {
+                        const char = row[x];
+                        if (char !== '.') {
+                            ctx.fillStyle = colorMap[char] || '#888888';
+                            ctx.fillRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
+                        }
+                    }
+                });
+            }
+
+            return canvas;
+        }
+
+        // Initialize encyclopedia fish visuals
+        function initializeEncyclopedia() {
+            const fishTypes = ['common', 'tropical', 'rare', 'legendary'];
+
+            // Initialize fish encyclopedia
+            fishTypes.forEach(type => {
+                fishVariants[type].forEach((variant, index) => {
+                    const fishVisual = document.getElementById(`enc-${type}-${index}`);
+                    const canvas = drawFishIcon(type, index);
+                    fishVisual.appendChild(canvas);
+
+                    // Start with locked state
+                    fishVisual.classList.add('locked');
+                });
+            });
+
+            // Initialize junk encyclopedia
+            fishTypes.forEach(type => {
+                junkVariants[type].forEach((variant, index) => {
+                    const junkVisual = document.getElementById(`junk-enc-${type}-${index}`);
+                    const canvas = drawJunkPixelArt(type, index);
+                    junkVisual.appendChild(canvas);
+
+                    // Start with locked state
+                    junkVisual.classList.add('locked');
+                });
+            });
+        }
+
+        // Update encyclopedia to show which items have been caught
+        function updateEncyclopedia() {
+            const types = ['common', 'tropical', 'rare', 'legendary'];
+
+            // Update fish encyclopedia
+            types.forEach(type => {
+                fishDistribution[type].forEach((count, index) => {
+                    const fishVisual = document.getElementById(`enc-${type}-${index}`);
+                    if (fishVisual) {
+                        if (count > 0) {
+                            fishVisual.classList.remove('locked');
+                        } else {
+                            fishVisual.classList.add('locked');
+                        }
+
+                        // Update or add count badge
+                        const fishEntry = fishVisual.closest('.fish-entry');
+                        const fishInfo = fishEntry.querySelector('.fish-info');
+                        let countBadge = fishInfo.querySelector('.fish-count-badge');
+
+                        if (!countBadge) {
+                            countBadge = document.createElement('div');
+                            countBadge.className = 'fish-count-badge';
+                            fishInfo.appendChild(countBadge);
+                        }
+
+                        countBadge.textContent = count > 0 ? `Caught: ${count}` : '';
+                    }
+                });
+            });
+
+            // Update junk encyclopedia
+            types.forEach(type => {
+                junkDistribution[type].forEach((count, index) => {
+                    const junkVisual = document.getElementById(`junk-enc-${type}-${index}`);
+                    if (junkVisual) {
+                        if (count > 0) {
+                            junkVisual.classList.remove('locked');
+                        } else {
+                            junkVisual.classList.add('locked');
+                        }
+
+                        // Update or add count badge
+                        const junkEntry = junkVisual.closest('.fish-entry');
+                        const junkInfo = junkEntry.querySelector('.fish-info');
+                        let countBadge = junkInfo.querySelector('.fish-count-badge');
+
+                        if (!countBadge) {
+                            countBadge = document.createElement('div');
+                            countBadge.className = 'fish-count-badge';
+                            junkInfo.appendChild(countBadge);
+                        }
+
+                        countBadge.textContent = count > 0 ? `Collected: ${count}` : '';
+                    }
+                });
+            });
+        }
+
+        // Determine fish type and variant based on random chance
+        function determineFishType() {
+            const rand = Math.random() * 100;
+            let type;
+            if (rand < 50) type = 'common';           // 50% chance
+            else if (rand < 80) type = 'tropical';    // 30% chance
+            else if (rand < 95) type = 'rare';        // 15% chance
+            else type = 'legendary';                   // 5% chance
+
+            // Select random variant within that type
+            const variantIndex = Math.floor(Math.random() * fishVariants[type].length);
+            currentFishVariant = variantIndex;
+            return type;
+        }
+
+        // Update stats display
+        function updateStats() {
+            fishCountEl.textContent = fishCount;
+            totalCastsEl.textContent = totalCasts;
+            fishMissedEl.textContent = fishMissed;
+            const successRate = totalCasts > 0 ? Math.round((fishCount / totalCasts) * 100) : 0;
+            successRateEl.textContent = successRate;
+
+            // Use the right distribution based on mode
+            const currentDistribution = junkMode ? junkDistribution : fishDistribution;
+
+            // Update distribution - sum all variants
+            commonFishEl.textContent = currentDistribution.common.reduce((a, b) => a + b, 0);
+            tropicalFishEl.textContent = currentDistribution.tropical.reduce((a, b) => a + b, 0);
+            rareFishEl.textContent = currentDistribution.rare.reduce((a, b) => a + b, 0);
+            legendaryFishEl.textContent = currentDistribution.legendary.reduce((a, b) => a + b, 0);
+
+            // Update encyclopedia
+            updateEncyclopedia();
+
+            // Update environment colors based on cleanup progress (only in junk mode)
+            if (junkMode) {
+                updateEnvironmentBasedOnProgress();
+            }
+        }
+
+        // Handle clicks and keyboard input
+        canvas.addEventListener('click', handleClick);
+
+        // Add keyboard support for spacebar
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' || e.key === ' ') {
+                e.preventDefault(); // Prevent page scrolling
+                handleClick();
+            }
+        });
+
+        function handleClick() {
+            if (gameState === 'idle') {
+                // Cast the line
+                gameState = 'casting';
+                castProgress = 0;
+                totalCasts++;
+                updateStats();
+                instructionEl.textContent = 'Casting...';
+            } else if (gameState === 'bite') {
+                // Try to catch the fish/junk
+                if (biteHappening) {
+                    gameState = 'caught';
+                    fishCount++;
+
+                    // Get the right collection based on mode
+                    const currentVariants = junkMode ? junkVariants : fishVariants;
+                    const currentDistribution = junkMode ? junkDistribution : fishDistribution;
+
+                    currentDistribution[currentFishType][currentFishVariant]++;
+
+                    // For fish mode, generate random size and track largest
+                    if (!junkMode) {
+                        const fishVariant = fishVariants[currentFishType][currentFishVariant];
+                        const length = (Math.random() * (fishVariant.maxLength - fishVariant.minLength) + fishVariant.minLength).toFixed(1);
+                        const weight = (Math.random() * (fishVariant.maxWeight - fishVariant.minWeight) + fishVariant.minWeight).toFixed(1);
+
+                        // Track largest fish
+                        const current = largestFishCaught[currentFishType][currentFishVariant];
+                        if (!current || parseFloat(length) > parseFloat(current.length) || parseFloat(weight) > parseFloat(current.weight)) {
+                            largestFishCaught[currentFishType][currentFishVariant] = {
+                                length: length,
+                                weight: weight
+                            };
+                        }
+                    }
+
+                    updateStats();
+
+                    // Show what was caught
+                    const caughtItem = currentVariants[currentFishType][currentFishVariant];
+                    const isFirstCatch = currentDistribution[currentFishType][currentFishVariant] === 1;
+                    const prefix = currentFishType === 'legendary' ? '✨ LEGENDARY ✨' : '';
+                    const suffix = isFirstCatch ? ' (NEW!)' : '';
+                    const itemType = junkMode ? 'found' : 'caught';
+                    instructionEl.textContent = `${prefix} ${caughtItem.name} ${itemType}!${suffix} Click to cast again.`;
+
+                    caughtFishY = waterLevel + 30;
+                    caughtFishOpacity = 1;
+                    setTimeout(() => {
+                        resetGame();
+                    }, 2000);
+                }
+            }
+        }
+
+        function resetGame() {
+            gameState = 'idle';
+            lineLength = 0;
+            bobberBobOffset = 0;
+            biteTimer = 0;
+            biteHappening = false;
+            bobberDownAmount = 0;
+            caughtFishY = 0;
+            caughtFishOpacity = 0;
+            instructionEl.textContent = 'Click to cast your line!';
+        }
+
+        function update(deltaTime) {
+            if (gameState === 'casting') {
+                castProgress += deltaTime * 3;
+                lineLength = Math.min(castProgress * 100, maxLineLength);
+
+                if (lineLength >= maxLineLength) {
+                    gameState = 'waiting';
+                    bobberX = playerX + maxLineLength * 0.8;
+                    bobberY = waterLevel + 20;
+                    biteDelay = 2000 + Math.random() * 3000; // Random delay between 2-5 seconds
+                    biteTimer = 0;
+                    currentFishType = determineFishType(); // Determine what type of fish is available
+
+                    // Set catch window based on rarity (harder for rarer fish)
+                    if (currentFishType === 'legendary') {
+                        catchWindow = 1000; // 1 second for legendary
+                    } else if (currentFishType === 'rare') {
+                        catchWindow = 1500; // 1.5 seconds for rare
+                    } else if (currentFishType === 'tropical') {
+                        catchWindow = 2000; // 2 seconds for tropical
+                    } else {
+                        catchWindow = 2500; // 2.5 seconds for common
+                    }
+
+                    instructionEl.textContent = 'Wait for the bobber to go down...';
+                }
+            } else if (gameState === 'waiting') {
+                // Bobber floating animation
+                bobberBobSpeed += deltaTime * 3;
+                bobberBobOffset = Math.sin(bobberBobSpeed) * 3;
+
+                // Wait for bite
+                biteTimer += deltaTime * 1000;
+                if (biteTimer >= biteDelay && !biteHappening) {
+                    biteHappening = true;
+                    gameState = 'bite';
+                    instructionEl.textContent = 'BITE! Click now to catch the fish!';
+                }
+            } else if (gameState === 'bite') {
+                // Bobber going down
+                if (bobberDownAmount < 30) {
+                    bobberDownAmount += deltaTime * 80;
+                }
+
+                // Bobber wiggle
+                bobberBobSpeed += deltaTime * 10;
+                bobberBobOffset = Math.sin(bobberBobSpeed) * 5;
+
+                // Timeout if player doesn't click in time (only in hard mode)
+                if (!easyMode) {
+                    biteTimer += deltaTime * 1000;
+                    if (biteTimer >= biteDelay + catchWindow) {
+                        fishMissed++;
+                        updateStats();
+                        instructionEl.textContent = 'Fish got away! Click to cast again.';
+                        setTimeout(() => {
+                            resetGame();
+                        }, 1500);
+                        gameState = 'idle';
+                    }
+                }
+            } else if (gameState === 'caught') {
+                // Animate fish coming out of water
+                if (caughtFishY > playerY - 20) {
+                    caughtFishY -= deltaTime * 100;
+                }
+                caughtFishOpacity = Math.max(0, caughtFishOpacity - deltaTime * 0.5);
+            }
+        }
+
+        function draw() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw sky gradient
+            const skyGradient = ctx.createLinearGradient(0, 0, 0, waterLevel);
+            skyGradient.addColorStop(0, currentEnvironment.skyTop);
+            skyGradient.addColorStop(1, currentEnvironment.skyBottom);
+            ctx.fillStyle = skyGradient;
+            ctx.fillRect(0, 0, canvas.width, waterLevel);
+
+            // Draw clouds/smog
+            const cloudData = [
+                { x: 100, y: 60, size: 40 },
+                { x: 300, y: 40, size: 50 },
+                { x: 550, y: 70, size: 45 },
+                { x: 700, y: 50, size: 35 }
+            ];
+
+            cloudData.forEach(cloud => {
+                if (junkMode) {
+                    // Draw smog - darker, more ominous
+                    ctx.fillStyle = 'rgba(120, 120, 110, 0.4)';
+                } else {
+                    // Draw fluffy white clouds
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                }
+
+                // Draw cloud as overlapping circles
+                ctx.beginPath();
+                ctx.arc(cloud.x, cloud.y, cloud.size * 0.6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cloud.x - cloud.size * 0.4, cloud.y + cloud.size * 0.2, cloud.size * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cloud.x + cloud.size * 0.4, cloud.y + cloud.size * 0.2, cloud.size * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cloud.x + cloud.size * 0.2, cloud.y - cloud.size * 0.3, cloud.size * 0.4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cloud.x - cloud.size * 0.2, cloud.y - cloud.size * 0.2, cloud.size * 0.45, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Draw distant mountains/hills in background (island shape)
+            ctx.fillStyle = junkMode ? '#6B6B5A' : '#8B9DC3';
+            ctx.beginPath();
+            ctx.moveTo(0, waterLevel);
+            ctx.lineTo(0, waterLevel - 80);
+            ctx.quadraticCurveTo(150, waterLevel - 120, 300, waterLevel - 90);
+            ctx.quadraticCurveTo(450, waterLevel - 60, 600, waterLevel - 100);
+            ctx.quadraticCurveTo(700, waterLevel - 80, 750, waterLevel - 40);
+            ctx.quadraticCurveTo(775, waterLevel - 20, 800, waterLevel);
+            ctx.closePath();
+            ctx.fill();
+
+            // Draw sandy beach on the right side
+            ctx.fillStyle = junkMode ? '#B8B09B' : '#E8DCC8';
+            ctx.beginPath();
+            ctx.moveTo(650, waterLevel);
+            ctx.quadraticCurveTo(680, waterLevel - 15, 720, waterLevel - 20);
+            ctx.quadraticCurveTo(760, waterLevel - 12, 800, waterLevel);
+            ctx.closePath();
+            ctx.fill();
+
+            // Draw closer land/shore with island taper
+            ctx.fillStyle = junkMode ? '#5C5C4D' : '#7A8B6F';
+            ctx.beginPath();
+            ctx.moveTo(0, waterLevel);
+            ctx.lineTo(0, waterLevel - 40);
+            ctx.quadraticCurveTo(200, waterLevel - 50, 400, waterLevel - 30);
+            ctx.quadraticCurveTo(550, waterLevel - 45, 680, waterLevel - 25);
+            ctx.quadraticCurveTo(740, waterLevel - 10, 800, waterLevel);
+            ctx.closePath();
+            ctx.fill();
+
+            // Draw a few trees on the shore
+            for (let i = 0; i < 3; i++) {
+                const treeX = 100 + i * 200 + (i * 30);
+                const treeY = waterLevel - 35 - Math.sin(i) * 10;
+
+                // Tree trunk
+                ctx.fillStyle = junkMode ? '#4A4A3D' : '#654321';
+                ctx.fillRect(treeX - 4, treeY - 25, 8, 25);
+
+                // Tree foliage
+                ctx.fillStyle = junkMode ? '#5C5C4D' : '#2D5016';
+                ctx.beginPath();
+                ctx.arc(treeX, treeY - 25, 15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(treeX - 10, treeY - 20, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(treeX + 10, treeY - 20, 12, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Draw water
+            ctx.fillStyle = currentEnvironment.water;
+            ctx.fillRect(0, waterLevel, canvas.width, canvas.height - waterLevel);
+
+            // Draw water surface
+            ctx.strokeStyle = currentEnvironment.waterSurface;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, waterLevel);
+            ctx.lineTo(canvas.width, waterLevel);
+            ctx.stroke();
+
+            // Draw boat
+            const boatWidth = 120;
+            const boatHeight = 40;
+            const boatX = playerX;
+            const boatY = waterLevel - 10;
+
+            // Boat hull
+            ctx.fillStyle = '#8B4513';
+            ctx.beginPath();
+            ctx.moveTo(boatX - boatWidth/2, boatY);
+            ctx.lineTo(boatX - boatWidth/2 + 10, boatY + boatHeight);
+            ctx.lineTo(boatX + boatWidth/2 - 10, boatY + boatHeight);
+            ctx.lineTo(boatX + boatWidth/2, boatY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Boat outline
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Boat planks (decorative lines)
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 3; i++) {
+                const plankY = boatY + 10 + (i * 10);
+                ctx.beginPath();
+                ctx.moveTo(boatX - boatWidth/2 + 10 + i*3, plankY);
+                ctx.lineTo(boatX + boatWidth/2 - 10 - i*3, plankY);
+                ctx.stroke();
+            }
+
+            // Draw player (simplified fisherman)
+            // Body - rounded rectangle
+            ctx.fillStyle = '#D2691E';
+            ctx.beginPath();
+            ctx.moveTo(playerX - 15, playerY + 10);
+            ctx.lineTo(playerX - 15, playerY + 50);
+            ctx.quadraticCurveTo(playerX - 15, playerY + 60, playerX - 5, playerY + 60);
+            ctx.lineTo(playerX + 5, playerY + 60);
+            ctx.quadraticCurveTo(playerX + 15, playerY + 60, playerX + 15, playerY + 50);
+            ctx.lineTo(playerX + 15, playerY + 10);
+            ctx.lineTo(playerX - 15, playerY + 10);
+            ctx.closePath();
+            ctx.fill();
+
+            // Draw head
+            ctx.fillStyle = '#FFD1A1';
+            ctx.beginPath();
+            ctx.arc(playerX, playerY - 10, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw eyes
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(playerX - 6, playerY - 12, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(playerX + 6, playerY - 12, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw smile
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(playerX, playerY - 8, 8, 0.2, Math.PI - 0.2);
+            ctx.stroke();
+
+            // Draw fishing cap
+            // Cap bill
+            ctx.fillStyle = '#2C5F2D';
+            ctx.beginPath();
+            ctx.ellipse(playerX + 12, playerY - 22, 12, 4, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cap crown
+            ctx.fillStyle = '#357a38';
+            ctx.beginPath();
+            ctx.ellipse(playerX, playerY - 26, 18, 10, 0, 0, Math.PI, true);
+            ctx.fill();
+
+            // Cap top
+            ctx.fillStyle = '#2C5F2D';
+            ctx.beginPath();
+            ctx.ellipse(playerX, playerY - 26, 18, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw fishing rod
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(playerX, playerY + 20);
+
+            if (gameState === 'idle') {
+                ctx.lineTo(playerX + 60, playerY - 60);
+            } else {
+                // Rod extended position
+                ctx.lineTo(playerX + 80, playerY - 20);
+            }
+            ctx.stroke();
+
+            // Draw fishing line and bobber
+            if (gameState !== 'idle') {
+                const rodTipX = playerX + 80;
+                const rodTipY = playerY - 20;
+
+                if (gameState === 'casting') {
+                    bobberX = rodTipX + lineLength * 0.8;
+                    bobberY = rodTipY + lineLength * 0.4;
+                }
+
+                // Draw line
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(rodTipX, rodTipY);
+                ctx.lineTo(bobberX, bobberY + bobberBobOffset - bobberDownAmount);
+                ctx.stroke();
+
+                // Draw bobber
+                const currentBobberY = bobberY + bobberBobOffset - bobberDownAmount;
+
+                // Bobber shadow in water
+                if (currentBobberY > waterLevel) {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+                    ctx.beginPath();
+                    ctx.ellipse(bobberX, waterLevel + 10, 8, 3, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Bobber top (red)
+                ctx.fillStyle = biteHappening ? '#FF0000' : '#FF4444';
+                ctx.beginPath();
+                ctx.arc(bobberX, currentBobberY, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Bobber bottom (white)
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(bobberX, currentBobberY + 5, 8, 0, Math.PI);
+                ctx.fill();
+
+                // Bobber outline
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(bobberX, currentBobberY, 8, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Draw caught fish/junk
+            if (gameState === 'caught' && caughtFishOpacity > 0) {
+                ctx.save();
+                ctx.globalAlpha = caughtFishOpacity;
+
+                const fishX = bobberX;
+                const fishY = caughtFishY;
+
+                if (junkMode) {
+                    // Draw junk item using pixel art
+                    const junkCanvas = drawJunkPixelArt(currentFishType, currentFishVariant);
+                    const scale = 2; // Make it bigger for visibility
+                    ctx.drawImage(junkCanvas,
+                        fishX - (junkCanvas.width * scale) / 2,
+                        fishY - (junkCanvas.height * scale) / 2,
+                        junkCanvas.width * scale,
+                        junkCanvas.height * scale
+                    );
+                } else {
+                    // Draw fish using the variant's color
+                    const currentVariant = fishVariants[currentFishType][currentFishVariant];
+                    const fishColor = currentVariant.color;
+
+                    // Fish body
+                    ctx.fillStyle = fishColor;
+                    ctx.beginPath();
+                    ctx.ellipse(fishX, fishY, 20, 12, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Fish tail
+                    const tailColor = shadeColor(fishColor, -20);
+                    ctx.fillStyle = tailColor;
+                    ctx.beginPath();
+                    ctx.moveTo(fishX - 20, fishY);
+                    ctx.lineTo(fishX - 30, fishY - 10);
+                    ctx.lineTo(fishX - 30, fishY + 10);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Fish fin
+                    ctx.beginPath();
+                    ctx.moveTo(fishX, fishY - 12);
+                    ctx.lineTo(fishX - 5, fishY - 20);
+                    ctx.lineTo(fishX + 5, fishY - 12);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Fish eye
+                    ctx.fillStyle = 'white';
+                    ctx.beginPath();
+                    ctx.arc(fishX + 8, fishY - 3, 3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = 'black';
+                    ctx.beginPath();
+                    ctx.arc(fishX + 8, fishY - 3, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Fish outline
+                    ctx.strokeStyle = shadeColor(fishColor, -40);
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.ellipse(fishX, fishY, 20, 12, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+        }
+
+        // Save game data to localStorage
+        function saveGameData() {
+            const gameData = {
+                fishCount: fishCount,
+                totalCasts: totalCasts,
+                fishMissed: fishMissed,
+                fishDistribution: fishDistribution,
+                junkDistribution: junkDistribution,
+                largestFishCaught: largestFishCaught,
+                easyMode: easyMode,
+                junkMode: junkMode
+            };
+            localStorage.setItem('fishingGameData', JSON.stringify(gameData));
+        }
+
+        // Load game data from localStorage
+        function loadGameData() {
+            const savedData = localStorage.getItem('fishingGameData');
+            if (savedData) {
+                try {
+                    const gameData = JSON.parse(savedData);
+                    fishCount = gameData.fishCount || 0;
+                    totalCasts = gameData.totalCasts || 0;
+                    fishMissed = gameData.fishMissed || 0;
+                    fishDistribution = gameData.fishDistribution || {
+                        common: [0, 0, 0],
+                        tropical: [0, 0, 0],
+                        rare: [0, 0, 0],
+                        legendary: [0, 0, 0]
+                    };
+                    junkDistribution = gameData.junkDistribution || {
+                        common: [0, 0, 0],
+                        tropical: [0, 0, 0],
+                        rare: [0, 0, 0],
+                        legendary: [0, 0, 0]
+                    };
+                    largestFishCaught = gameData.largestFishCaught || {
+                        common: [null, null, null],
+                        tropical: [null, null, null],
+                        rare: [null, null, null],
+                        legendary: [null, null, null]
+                    };
+                    easyMode = gameData.easyMode !== undefined ? gameData.easyMode : true;
+                    junkMode = gameData.junkMode || false;
+
+                    // Update UI
+                    document.getElementById('easyModeToggle').checked = easyMode;
+                    document.getElementById('junkModeToggle').checked = junkMode;
+
+                    // Update sidebar based on mode
+                    if (junkMode) {
+                        toggleJunkMode();
+                    }
+
+                    updateStats();
+                    console.log('Game data loaded successfully!');
+                } catch (e) {
+                    console.error('Error loading game data:', e);
+                }
+            }
+        }
+
+        // Auto-save every time stats update
+        const originalUpdateStats = updateStats;
+        updateStats = function() {
+            originalUpdateStats();
+            saveGameData();
+        };
+
+        // Game loop
+        let lastTime = 0;
+        function gameLoop(timestamp) {
+            const deltaTime = (timestamp - lastTime) / 1000;
+            lastTime = timestamp;
+
+            update(deltaTime);
+            draw();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Initialize encyclopedia with all fish locked
+        initializeEncyclopedia();
+
+        // Set up modal event listeners
+        setupEncyclopediaListeners();
+
+        // Load saved game data
+        loadGameData();
+
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>
